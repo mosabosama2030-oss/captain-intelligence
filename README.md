@@ -1,2 +1,43 @@
-# captain-intelligence
-Fleet Commander — Captain Intelligence: مساعد تشغيل وذكاء شخصي للكابتن الفردي (نموذج واجهة Web/PWA). ليس marketplace ولا إدارة أسطول.
+# Fleet Commander — Captain Intelligence
+
+مساعد تشغيل وذكاء شخصي للكابتن الفردي.
+
+## هوية المنتج (A0)
+
+| القرار | الحالة |
+|--------|--------|
+| المستخدم | كابتن فردي فقط |
+| المنصات | Web + Android |
+| Offline | لا (Online-only) |
+| خارج النطاق | إدارة أساطيل، marketplace، قبول رحلات آلي |
+
+## ما في هذا المستودع
+
+- `index.html` — نموذج واجهة PWA/Web (Captain Intelligence v2)
+- تدفق: بدء شيفت → رحلة يدوية → مصروف → إنهاء → تقارير → مساعد مقيد بالسجل الشخصي
+- الحساب المالي توضيحي من إدخال الكابتن؛ القواعد النهائية (DEC-03) غير معتمدة بعد
+- المساعد يقترح فقط (Human-in-the-loop) ولا ينفّذ
+
+## تشغيل محلي
+
+افتح `index.html` في المتصفح، أو:
+
+```bash
+npx --yes serve .
+```
+
+## العلاقة بالمستودع الأساسي
+
+المستودع الهندسي الكامل: [Fleet-commander-](https://github.com/mosabosama2030-oss/Fleet-commander-)
+
+هذا المستودع مخصص لنموذج الواجهة والتجربة البصرية فقط. لا يُعتبر عقد API أو محرك مالي معتمد.
+
+## الحوكمة
+
+- Human Director: **MOSAAB**
+- لا دمج ولا نشر إنتاجي دون موافقته
+- كل ادعاء عن جاهزية يجب أن يحمل: VERIFIED / INFERRED / PROPOSED / UNKNOWN
+
+## ترخيص
+
+MIT — للاستخدام ضمن مشروع Fleet Commander تحت إشراف المالك.

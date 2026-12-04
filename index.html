@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080C" />
+  <title>Fleet Commander — Captain Intelligence v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080C;
+      --surface: rgba(255,255,255,.055);
+      --surface2: rgba(255,255,255,.09);
+      --text: #FFF7F0;
+      --muted: #FFC9B0;
+      --muted2: #9A8FA8;
+      --line: rgba(255,107,0,.28);
+      --violet: #8B00FF;
+      --cyan: #00E5FF;
+      --orange: #FF6B00;
+      --green: #00FF88;
+      --red: #FF2D55;
+      --yellow: #FFD60A;
+      --captain: #007AFF;
+      --on-dark: #140400;
+      --shadow: 0 12px 40px rgba(0,0,0,.28);
+      --grad: linear-gradient(90deg, #FF2D55, #FF6B00 52%, #FFD60A);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: none; }
+    .num { font-family: "Space Grotesk", "IBM Plex Sans Arabic", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-top)) 14px calc(100px + var(--safe-bottom));
+    }
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 14px;
+      background: var(--grad); color: var(--on-dark);
+      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+      box-shadow: 0 0 0 3px rgba(139,0,255,.2), 0 0 20px rgba(139,0,255,.4);
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
+    .brand p { margin: 0; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 6px 10px; font-size: 11px; font-weight: 800;
+      background: var(--surface);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(0,255,136,.18); }
+    .dot.off { background: var(--muted2); box-shadow: none; }
+    .glass {
+      position: relative; overflow: hidden;
+      background: linear-gradient(145deg, rgba(255,45,85,.07), rgba(255,107,0,.04) 42%, rgba(139,0,255,.06));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .eyebrow { font-size: 11px; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin: 0 0 4px; }
+    .title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .shift-hero {
+      background: linear-gradient(135deg, rgba(255,45,85,.16), rgba(255,107,0,.1) 55%, rgba(255,214,10,.12));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+    }
+    .timer {
+      font-size: 36px; font-weight: 700; line-height: 1.1;
+      font-variant-numeric: tabular-nums; letter-spacing: -.5px;
+      font-family: "Space Grotesk", monospace;
+    }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .metric {
+      background: var(--surface2); border: 1px solid var(--line);
+      border-radius: 16px; padding: 10px 8px; text-align: center;
+    }
+    .metric .v { font-size: 18px; font-weight: 800; display: block; }
+    .metric .l { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 16px; padding: 13px 16px; font-weight: 800; font-size: 14px;
+    }
+    .btn-primary { background: var(--grad); color: var(--on-dark); box-shadow: 0 10px 24px rgba(255,45,85,.28); width: 100%; }
+    .btn-ghost { background: var(--surface); border: 1px solid var(--line); color: var(--text); width: 100%; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .btn-sm { padding: 10px 12px; font-size: 13px; border-radius: 14px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .action {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 14px 12px; text-align: start;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .action .ico { font-size: 22px; line-height: 1; }
+    .action strong { font-size: 14px; }
+    .action span { font-size: 12px; color: var(--muted); }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface2); border: 1px solid var(--line);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .row .meta { font-size: 12px; color: var(--muted); }
+    .tag {
+      display: inline-flex; align-items: center; border-radius: 999px;
+      padding: 3px 8px; font-size: 11px; font-weight: 800;
+      background: var(--surface); border: 1px solid var(--line);
+    }
+    .tag.ok { background: rgba(0,255,136,.12); border-color: rgba(0,255,136,.35); color: var(--green); }
+    .tag.warn { background: rgba(255,214,10,.12); border-color: rgba(255,214,10,.35); color: var(--yellow); }
+    .tag.info { background: rgba(0,229,255,.12); border-color: rgba(0,229,255,.35); color: var(--cyan); }
+    .ai-panel {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(139,0,255,.14), rgba(0,229,255,.06));
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .ai-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--grad); color: var(--on-dark);
+      border-radius: 999px; padding: 3px 9px; font-size: 10px; font-weight: 900;
+    }
+    .insight {
+      margin-top: 12px; background: var(--surface2); border: 1px solid var(--line);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .insight h4 { margin: 0 0 6px; font-size: 14px; }
+    .insight p { margin: 0; font-size: 13px; color: var(--muted); }
+    .confidence {
+      margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted2);
+    }
+    .bar { height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; flex: 1; }
+    .bar > i { display: block; height: 100%; border-radius: 999px; background: var(--grad); }
+    .field {
+      width: 100%; background: var(--surface2); border: 1px solid var(--line);
+      border-radius: 14px; padding: 12px 14px; outline: none;
+    }
+    label.lbl { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 6px; }
+    .form-grid { display: grid; gap: 10px; }
+    .form-grid.two { grid-template-columns: 1fr 1fr; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .nav {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: min(480px, calc(100% - 24px)); z-index: 50;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--line); border-radius: 22px;
+      padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.25);
+    }
+    .nav button {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 10px 4px; border-radius: 16px; font-size: 11px; font-weight: 700; color: var(--muted);
+    }
+    .nav button.active { background: var(--grad); color: var(--on-dark); }
+    .nav .ico { font-size: 18px; line-height: 1; }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(8,8,12,.72); display: none; align-items: flex-end; justify-content: center;
+      padding: 0 10px calc(12px + var(--safe-bottom));
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: min(480px, 100%); background: #12121a; border: 1px solid var(--line);
+      border-radius: 24px 24px 20px 20px; padding: 16px; max-height: 85dvh; overflow-y: auto;
+    }
+    .handle { width: 40px; height: 4px; border-radius: 999px; background: var(--line); margin: 0 auto 12px; }
+    .notice {
+      border-radius: 14px; padding: 10px 12px; font-size: 12px; font-weight: 600;
+      background: rgba(0,229,255,.08); border: 1px solid rgba(0,229,255,.25); color: var(--cyan);
+    }
+    .notice.warn {
+      background: rgba(255,214,10,.1); border-color: rgba(255,214,10,.3); color: var(--yellow);
+    }
+    .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px; }
+    .src {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 800; color: var(--muted2);
+      border: 1px solid var(--line); border-radius: 999px; padding: 2px 7px;
+    }
+    .src.actual { color: var(--green); border-color: rgba(0,255,136,.3); }
+    .src.est { color: var(--yellow); border-color: rgba(255,214,10,.3); }
+    .src.unk { color: var(--muted2); }
+    footer.note {
+      text-align: center; font-size: 11px; color: var(--muted2); padding: 8px 4px 4px; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">ف</div>
+        <div>
+          <h1>Fleet Commander</h1>
+          <p>مساعد تشغيل الكابتن</p>
+        </div>
+      </div>
+      <div class="status-pill" id="netStatus">
+        <span class="dot" id="netDot"></span>
+        <span id="netLabel">متصل</span>
+      </div>
+    </header>
+
+    <section class="screen active" data-screen="home">
+      <div class="shift-hero" id="shiftHero">
+        <p class="eyebrow">الشيفت الحالي · توقيت القاهرة</p>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <div class="timer num" id="shiftTimer">00:00:00</div>
+            <p class="sub" id="shiftMeta">لا يوجد شيفت مفتوح</p>
+          </div>
+          <span class="tag" id="shiftTag">مغلق</span>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span class="v num" id="mTrips">0</span><span class="l">رحلات</span></div>
+          <div class="metric"><span class="v num" id="mGross">0</span><span class="l">إجمالي ج</span></div>
+          <div class="metric"><span class="v num" id="mNet">0</span><span class="l">صافي ج</span></div>
+        </div>
+        <div class="btn-row" id="shiftActions">
+          <button class="btn btn-primary btn-sm" id="btnStartShift">بدء شيفت</button>
+          <button class="btn btn-ghost btn-sm" id="btnEndShift" disabled>إنهاء الشيفت</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="action" id="btnAddTrip" type="button">
+          <span class="ico">🚕</span>
+          <strong>رحلة جديدة</strong>
+          <span>تسجيل يدوي</span>
+        </button>
+        <button class="action" id="btnAddExpense" type="button">
+          <span class="ico">⛽</span>
+          <strong>مصروف</strong>
+          <span>وقود · صيانة</span>
+        </button>
+        <button class="action" id="btnGps" type="button">
+          <span class="ico">📍</span>
+          <strong>الموقع</strong>
+          <span id="gpsLabel">موافقة مطلوبة</span>
+        </button>
+        <button class="action" id="btnAskAi" type="button">
+          <span class="ico">🧠</span>
+          <strong>اسأل المساعد</strong>
+          <span>تحليل شخصي</span>
+        </button>
+      </div>
+
+      <div class="ai-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span class="ai-badge">🧠 ذكاء الكابتن · D3</span>
+          <span class="src est">تقديري</span>
+        </div>
+        <div class="insight" id="aiInsight">
+          <h4>لا توجد بيانات كافية بعد</h4>
+          <p>ابدأ شيفتًا وسجّل رحلات يدويًا. المساعد يعتمد على سجلك الشخصي فقط ولا يخترع أرقامًا.</p>
+          <div class="confidence">
+            <span>الثقة</span>
+            <div class="bar"><i style="width:12%"></i></div>
+            <span class="num">12%</span>
+          </div>
+        </div>
+        <p class="sub" style="margin-top:10px">Human-in-the-loop: المساعد يقترح فقط. لا يقبل رحلات ولا يرسل ولا يعدّل سجلات.</p>
+      </div>
+
+      <div class="glass">
+        <p class="eyebrow">آخر النشاط</p>
+        <h2 class="title" style="font-size:16px">سجل اليوم</h2>
+        <div class="list" id="todayList" style="margin-top:12px">
+          <div class="empty">لا رحلات ولا مصروفات بعد. أضف أول رحلة يدويًا.</div>
+        </div>
+      </div>
+
+      <div class="notice">
+        Online-only · لا حفظ محلي كمصدر حقيقة · الحساب المالي حتمي خارج النموذج اللغوي
+      </div>
+    </section>
+
+    <section class="screen" data-screen="log">
+      <div class="glass">
+        <p class="eyebrow">السجل</p>
+        <h2 class="title">الشيفتات والرحلات</h2>
+        <p class="sub">عرض سجلات حسابك فقط. التصحيح بعد الإغلاق = Append-only.</p>
+        <div class="list" id="logList" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="reports">
+      <div class="glass">
+        <p class="eyebrow">التقارير</p>
+        <h2 class="title">ملخص الفترة</h2>
+        <button class="btn btn-primary btn-sm" style="margin-top:12px" id="btnBuildReport" type="button">احسب الملخص</button>
+      </div>
+      <div class="metrics" style="margin-bottom:12px">
+        <div class="metric"><span class="v num" id="rShifts">0</span><span class="l">شيفتات</span></div>
+        <div class="metric"><span class="v num" id="rTrips">0</span><span class="l">رحلات</span></div>
+        <div class="metric"><span class="v num" id="rNet">0</span><span class="l">صافي ج</span></div>
+      </div>
+      <div class="notice warn">
+        القواعد المالية النهائية (DEC-03) لم تُعتمد بعد. الأرقام هنا توضيحية وفق إدخال الكابتن فقط.
+      </div>
+    </section>
+
+    <section class="screen" data-screen="ai">
+      <div class="ai-panel">
+        <span class="ai-badge">🧠 مساعد القرار</span>
+        <h2 class="title" style="margin-top:10px;font-size:18px">اسأل عن سجلك فقط</h2>
+        <div class="form-grid" style="margin-top:12px">
+          <textarea class="field" id="aiQ" rows="3" placeholder="مثال: كم صافي آخر 7 أيام؟"></textarea>
+          <button class="btn btn-primary" id="btnAiSend" type="button">تحليل</button>
+        </div>
+        <div class="insight" id="aiAnswer" style="margin-top:12px">
+          <h4>جاهز</h4>
+          <p>اطرح سؤالاً مبنيًا على بياناتك المسجّلة.</p>
+        </div>
+      </div>
+      <div class="glass">
+        <p class="eyebrow">حدود المنتج A0</p>
+        <div class="list" style="margin-top:12px">
+          <div class="row"><span>كابتن فردي فقط</span><span class="tag ok">VERIFIED</span></div>
+          <div class="row"><span>Web + Android</span><span class="tag ok">VERIFIED</span></div>
+          <div class="row"><span>Online-only</span><span class="tag ok">VERIFIED</span></div>
+          <div class="row"><span>لا marketplace</span><span class="tag warn">خارج النطاق</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="note">
+      نموذج واجهة · Captain Intelligence · ليس تغذية حية من Uber/DiDi · MOSAAB يعتمد القرارات النهائية
+    </footer>
+  </div>
+
+  <nav class="nav" aria-label="التنقل">
+    <button type="button" class="active" data-nav="home"><span class="ico">🏠</span>الرئيسية</button>
+    <button type="button" data-nav="log"><span class="ico">📋</span>السجل</button>
+    <button type="button" data-nav="reports"><span class="ico">📊</span>التقارير</button>
+    <button type="button" data-nav="ai"><span class="ico">🧠</span>المساعد</button>
+  </nav>
+
+  <div class="modal-bg" id="modalTrip">
+    <div class="modal" role="dialog" aria-label="إضافة رحلة">
+      <div class="handle"></div>
+      <h3 class="title" style="font-size:17px;margin:0 0 4px">تسجيل رحلة يدويًا</h3>
+      <p class="sub">DEC-02 · لا استيراد آلي</p>
+      <div class="form-grid" style="margin-top:14px">
+        <div>
+          <label class="lbl">المنصة</label>
+          <select class="field" id="tripPlatform">
+            <option value="uber">Uber</option>
+            <option value="didi">DiDi</option>
+            <option value="indrive">inDrive</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">المبلغ (ج)</label>
+          <input class="field num" type="number" id="tripAmount" min="0" step="1" placeholder="0" />
+        </div>
+        <div>
+          <label class="lbl">ملاحظة</label>
+          <input class="field" id="tripNote" placeholder="اختياري" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" type="button" data-close="modalTrip">إلغاء</button>
+          <button class="btn btn-primary btn-sm" type="button" id="saveTrip">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modalExpense">
+    <div class="modal" role="dialog" aria-label="إضافة مصروف">
+      <div class="handle"></div>
+      <h3 class="title" style="font-size:17px;margin:0 0 4px">تسجيل مصروف</h3>
+      <div class="form-grid" style="margin-top:14px">
+        <div>
+          <label class="lbl">التصنيف</label>
+          <select class="field" id="expCat">
+            <option value="fuel">وقود</option>
+            <option value="maintenance">صيانة</option>
+            <option value="wash">غسيل</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">المبلغ (ج)</label>
+          <input class="field num" type="number" id="expAmount" min="0" step="1" placeholder="0" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" type="button" data-close="modalExpense">إلغاء</button>
+          <button class="btn btn-primary btn-sm" type="button" id="saveExpense">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      online: navigator.onLine,
+      shift: null,
+      trips: [],
+      expenses: [],
+      shiftsHistory: [],
+      gpsConsent: false,
+      vehicle: { label: "سوزوكي · ق م ن 1234", id: "v1" }
+    };
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const money = (n) => Math.round(Number(n) || 0);
+    function fmtTime(ms) {
+      const s = Math.floor(ms / 1000);
+      const h = String(Math.floor(s / 3600)).padStart(2, "0");
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const sec = String(s % 60).padStart(2, "0");
+      return h + ":" + m + ":" + sec;
+    }
+    function renderNet() {
+      state.online = navigator.onLine;
+      $("#netDot").className = state.online ? "dot" : "dot off";
+      $("#netLabel").textContent = state.online ? "متصل" : "بلا شبكة";
+    }
+    window.addEventListener("online", renderNet);
+    window.addEventListener("offline", renderNet);
+    function tick() {
+      const el = $("#shiftTimer");
+      if (!state.shift) { el.textContent = "00:00:00"; return; }
+      el.textContent = fmtTime(Date.now() - state.shift.startedAt);
+    }
+    setInterval(tick, 1000);
+    function totals() {
+      const gross = state.trips.reduce((a, t) => a + money(t.amount), 0);
+      const exp = state.expenses.reduce((a, e) => a + money(e.amount), 0);
+      return { trips: state.trips.length, gross, net: gross - exp, exp };
+    }
+    function renderHome() {
+      const open = !!state.shift;
+      $("#shiftTag").textContent = open ? "مفتوح" : "مغلق";
+      $("#shiftTag").className = open ? "tag ok" : "tag";
+      $("#shiftMeta").textContent = open
+        ? ("بدأ " + new Date(state.shift.startedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) + " · " + state.vehicle.label)
+        : "لا يوجد شيفت مفتوح";
+      $("#btnStartShift").disabled = open || !state.online;
+      $("#btnEndShift").disabled = !open || !state.online;
+      const t = totals();
+      $("#mTrips").textContent = t.trips;
+      $("#mGross").textContent = t.gross;
+      $("#mNet").textContent = t.net;
+      const list = $("#todayList");
+      const items = [
+        ...state.trips.map(x => ({ ...x, kind: "trip" })),
+        ...state.expenses.map(x => ({ ...x, kind: "expense" }))
+      ].sort((a, b) => b.at - a.at);
+      if (!items.length) {
+        list.innerHTML = '<div class="empty">لا رحلات ولا مصروفات بعد.</div>';
+      } else {
+        list.innerHTML = items.slice(0, 8).map(x => {
+          if (x.kind === "trip") {
+            return '<div class="row"><div><strong>' + x.platform.toUpperCase() + ' · ' + money(x.amount) + ' ج</strong><div class="meta">' + (x.note || "رحلة يدوية") + '</div></div><span class="tag ok">إيراد</span></div>';
+          }
+          return '<div class="row"><div><strong>' + x.cat + ' · ' + money(x.amount) + ' ج</strong></div><span class="tag warn">مصروف</span></div>';
+        }).join("");
+      }
+      const insight = $("#aiInsight");
+      if (t.trips < 3) {
+        insight.innerHTML = '<h4>لا توجد بيانات كافية بعد</h4><p>سجّل 3 رحلات على الأقل. المساعد لا يخترع طلبًا حيًا.</p><div class="confidence"><span>الثقة</span><div class="bar"><i style="width:12%"></i></div><span class="num">12%</span></div>';
+      } else {
+        const avg = Math.round(t.gross / t.trips);
+        const conf = Math.min(78, 20 + t.trips * 8);
+        insight.innerHTML = '<h4>متوسط أجرة الرحلة ≈ ' + avg + ' ج</h4><p>من ' + t.trips + ' رحلات. الصافي ' + t.net + ' ج.</p><div class="confidence"><span>الثقة</span><div class="bar"><i style="width:' + conf + '%"></i></div><span class="num">' + conf + '%</span></div>';
+      }
+      $("#gpsLabel").textContent = state.gpsConsent ? (open ? "نشط أثناء الشيفت" : "موافق") : "موافقة مطلوبة";
+    }
+    function renderLog() {
+      const list = $("#logList");
+      const blocks = [];
+      if (state.shift) blocks.push('<div class="row"><div><strong>شيفت مفتوح</strong></div><span class="tag ok">LIVE</span></div>');
+      state.shiftsHistory.slice().reverse().forEach(s => {
+        blocks.push('<div class="row"><div><strong>شيفت ' + s.id + '</strong><div class="meta">' + s.trips + ' رحلات · صافي ' + s.net + ' ج</div></div><span class="tag">مغلق</span></div>');
+      });
+      state.trips.slice().reverse().forEach(t => {
+        blocks.push('<div class="row"><div><strong>رحلة ' + t.platform + '</strong><div class="meta">' + money(t.amount) + ' ج</div></div><span class="tag ok">Trip</span></div>');
+      });
+      list.innerHTML = blocks.length ? blocks.join("") : '<div class="empty">السجل فارغ.</div>';
+    }
+    $$(".nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $$(".nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const id = btn.dataset.nav;
+        $$(".screen").forEach(s => s.classList.toggle("active", s.dataset.screen === id));
+        if (id === "log") renderLog();
+        if (id === "home") renderHome();
+      });
+    });
+    $("#btnStartShift").addEventListener("click", () => {
+      if (!state.online) return alert("الاتصال مطلوب");
+      if (state.shift) return;
+      state.shift = { id: "S" + Date.now().toString(36).toUpperCase(), startedAt: Date.now() };
+      renderHome();
+    });
+    $("#btnEndShift").addEventListener("click", () => {
+      if (!state.shift || !state.online) return;
+      const t = totals();
+      state.shiftsHistory.push({ id: state.shift.id, startedAt: state.shift.startedAt, endedAt: Date.now(), trips: t.trips, net: t.net });
+      state.shift = null;
+      renderHome();
+      renderLog();
+    });
+    function openModal(id) { $("#" + id).classList.add("open"); }
+    function closeModal(id) { $("#" + id).classList.remove("open"); }
+    $$("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
+    $$(".modal-bg").forEach(bg => bg.addEventListener("click", e => { if (e.target === bg) bg.classList.remove("open"); }));
+    $("#btnAddTrip").addEventListener("click", () => {
+      if (!state.shift) return alert("ابدأ شيفتًا أولًا");
+      if (!state.online) return alert("الاتصال مطلوب");
+      $("#tripAmount").value = "";
+      $("#tripNote").value = "";
+      openModal("modalTrip");
+    });
+    $("#saveTrip").addEventListener("click", () => {
+      const amount = money($("#tripAmount").value);
+      if (amount <= 0) return alert("أدخل مبلغًا صحيحًا");
+      state.trips.push({ id: "T" + Date.now(), platform: $("#tripPlatform").value, amount, note: $("#tripNote").value.trim(), at: Date.now() });
+      closeModal("modalTrip");
+      renderHome();
+    });
+    $("#btnAddExpense").addEventListener("click", () => {
+      if (!state.online) return alert("الاتصال مطلوب");
+      $("#expAmount").value = "";
+      openModal("modalExpense");
+    });
+    $("#saveExpense").addEventListener("click", () => {
+      const amount = money($("#expAmount").value);
+      if (amount <= 0) return alert("أدخل مبلغًا صحيحًا");
+      state.expenses.push({ id: "E" + Date.now(), cat: $("#expCat").selectedOptions[0].text, amount, at: Date.now() });
+      closeModal("modalExpense");
+      renderHome();
+    });
+    $("#btnGps").addEventListener("click", () => {
+      state.gpsConsent = !state.gpsConsent;
+      renderHome();
+    });
+    $("#btnBuildReport").addEventListener("click", () => {
+      const t = totals();
+      $("#rShifts").textContent = state.shiftsHistory.length + (state.shift ? 1 : 0);
+      $("#rTrips").textContent = t.trips;
+      $("#rNet").textContent = t.net;
+    });
+    $("#btnAiSend").addEventListener("click", () => {
+      const q = ($("#aiQ").value || "").trim();
+      const box = $("#aiAnswer");
+      const t = totals();
+      if (!q) { box.innerHTML = "<h4>UNKNOWN</h4><p>لم يُطرح سؤال.</p>"; return; }
+      if (t.trips === 0) {
+        box.innerHTML = '<h4>UNKNOWN</h4><p>لا يوجد سجل رحلات. <span class="src unk">UNKNOWN</span></p>';
+        return;
+      }
+      const avg = Math.round(t.gross / t.trips);
+      box.innerHTML = '<h4>ملخص من سجلك</h4><p>رحلات: <b class="num">' + t.trips + '</b> · إجمالي: <b class="num">' + t.gross + '</b> ج · صافي: <b class="num">' + t.net + '</b> ج · متوسط: <b class="num">' + avg + '</b> ج</p><p class="sub" style="margin-top:8px"><span class="src actual">ACTUAL</span> من إدخالك اليدوي فقط</p>';
+    });
+    $("#btnAskAi").addEventListener("click", () => {
+      $$(".nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === "ai"));
+      $$(".screen").forEach(s => s.classList.toggle("active", s.dataset.screen === "ai"));
+      $("#aiQ").focus();
+    });
+    renderNet();
+    renderHome();
+  </script>
+</body>
+</html>
